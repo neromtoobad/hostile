@@ -74,6 +74,9 @@ h3 { font: 600 16px/1.35 var(--body); }
 
 .chip { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 14px; border-radius: 999px; background: var(--soft); color: var(--ink-2); font-size: 13.5px; font-weight: 500; white-space: nowrap; }
 .chip-white { background: #fff; box-shadow: 0 0 0 1px var(--line); }
+.chip-ink { background: var(--ink); color: #fff; }
+a.chip { text-decoration: none; }
+a.chip-white:hover { box-shadow: 0 0 0 1px var(--cobalt); color: var(--cobalt); }
 .chip-on-blue { background: rgba(255, 255, 255, 0.14); color: #fff; }
 .chip-live i { width: 8px; height: 8px; border-radius: 50%; background: var(--win); }
 

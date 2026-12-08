@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAccount, useReadContract } from "wagmi";
 import { type Address, erc20Abi } from "viem";
 import { SoloLadderAbi } from "../abi/SoloLadder";
 import { SOLO, type SoloKey, USDC, basescan } from "../lib/chain";
 import { type Ladder, RESULTS, liveRound, readLadder, roundEnd, roundStart } from "../lib/solo";
-import { money, shares, tickPct, usd } from "../lib/format";
+import { money, shares, short, tickPct, usd } from "../lib/format";
 import { TxButton } from "../components/Tx";
 import { Countdown, StockIcon } from "../components/Stock";
 import { Mascot, moodOf } from "../components/Mascot";
@@ -30,10 +30,12 @@ export function SoloPage() {
   const key: SoloKey = params.get("ladder") === "daily" ? "daily" : "quick";
   const ladder = SOLO[key];
   const { address: me } = useAccount();
+  const entryParam = params.get("entry");
+  const entryId = entryParam !== null && /^\d+$/.test(entryParam) ? Number(entryParam) : undefined;
   const qc = useQueryClient();
   const q = useQuery({
-    queryKey: ["solo", ladder.address, me],
-    queryFn: () => readLadder(ladder.address as Address, me),
+    queryKey: ["solo", ladder.address, me, entryId],
+    queryFn: () => readLadder(ladder.address as Address, me, entryId),
     refetchInterval: 15_000,
   });
   const refresh = () => qc.invalidateQueries({ queryKey: ["solo", ladder.address] });
@@ -66,7 +68,9 @@ export function SoloPage() {
       ) : (
         <>
           <RoundBar L={q.data} now={now} refresh={refresh} />
-          {q.data.mine ? <MyRun L={q.data} now={now} /> : <Enter L={q.data} me={me} now={now} refresh={refresh} />}
+          {q.data.shown && <MyRun L={q.data} now={now} me={me} />}
+          {!q.data.mine && entryId === undefined && <Enter L={q.data} me={me} now={now} refresh={refresh} />}
+          <Runs L={q.data} ladderKey={key} shownId={q.data.shown?.id} />
           <Pots L={q.data} />
         </>
       )}
@@ -224,8 +228,9 @@ function Enter({ L, me, now, refresh }: { L: Ladder; me?: Address; now: number; 
 
 // ───────────── Your run ─────────────
 
-function MyRun({ L, now }: { L: Ladder; now: number }) {
-  const e = L.mine!;
+function MyRun({ L, now, me }: { L: Ladder; now: number; me?: Address }) {
+  const e = L.shown!;
+  const yours = !!me && e.player.toLowerCase() === me.toLowerCase();
   const live = liveRound(L, e.picks);
   const showLive = live && live.round >= e.firstRound && live.round <= e.lastRound && live.round >= L.roundsSettled;
   const waiting = L.currentRound < e.firstRound;
@@ -235,8 +240,11 @@ function MyRun({ L, now }: { L: Ladder; now: number }) {
   return (
     <section className="block">
       <div className="block-head">
-        <h2 className="display-sm">Your run</h2>
-        <span className="muted">{e.wins} won · {e.losses} lost · rounds {e.firstRound + 1} to {e.lastRound + 1}</span>
+        <h2 className="display-sm">{yours ? "Your run" : `Run #${e.id + 1}`}</h2>
+        <span className="muted">
+          {!yours && <><a href={basescan("address", e.player)} target="_blank" rel="noreferrer">{short(e.player)}</a> · </>}
+          {e.wins} won · {e.losses} lost · rounds {e.firstRound + 1} to {e.lastRound + 1}
+        </span>
       </div>
 
       <div className="solo-run">
@@ -248,23 +256,33 @@ function MyRun({ L, now }: { L: Ladder; now: number }) {
                 <div className="card-stage"><Mascot symbol={s.meta.symbol} mood={showLive ? (ahead > 0 ? "up" : ahead < 0 ? "down" : "ready") : "ready"} height={104} /></div>
                 <div className="card-top">
                   <StockIcon meta={s.meta} size={30} />
-                  <div><b>{s.meta.symbol}</b><span className="muted card-name">{shares(e.holdings[i])} shares</span></div>
+                  <div><b>{s.meta.symbol}</b><span className="muted card-name">{e.released ? "sent home" : `${shares(e.holdings[i])} shares`}</span></div>
                 </div>
-                <div className="card-price">{money(s.price !== undefined ? s.price * (Number(e.holdings[i]) / 1e8) : undefined)}</div>
+                {!e.released && <div className="card-price">{money(s.price !== undefined ? s.price * (Number(e.holdings[i]) / 1e8) : undefined)}</div>}
               </div>
             );
           })}
         </div>
 
         <div className="solo-now">
-          <span className="muted">Worth now</span>
-          <b className="solo-worth">{money(worth)}</b>
-          {waiting ? (
-            <p>Your first round starts in <Countdown to={roundStart(L, e.firstRound)} now={now} />.</p>
+          {e.released ? (
+            <>
+              <span className="muted">Finished</span>
+              <b className="solo-worth">{e.wins}–{e.losses}</b>
+              <p>Every share went back to {yours ? "your" : "the player's"} wallet when the last round was settled.</p>
+            </>
+          ) : (
+            <>
+              <span className="muted">Worth now</span>
+              <b className="solo-worth">{money(worth)}</b>
+            </>
+          )}
+          {e.released ? null : waiting ? (
+            <p>{yours ? "Your" : "The"} first round starts in <Countdown to={roundStart(L, e.firstRound)} now={now} />.</p>
           ) : showLive ? (
             <>
               <p>
-                This round so far: your stocks <b className={live!.mine >= 0 ? "up" : "down"}>{tickPct(live!.mine)}</b>, the market{" "}
+                This round so far: {yours ? "your" : "their"} stocks <b className={live!.mine >= 0 ? "up" : "down"}>{tickPct(live!.mine)}</b>, the market{" "}
                 <b className={live!.market >= 0 ? "up" : "down"}>{tickPct(live!.market)}</b>.
               </p>
               <p className="small muted">An estimate from the same 30-minute average prices the contract uses. The result counts when the round is settled.</p>
@@ -281,12 +299,34 @@ function MyRun({ L, now }: { L: Ladder; now: number }) {
             <div key={r.round} className={`solo-result r-${RESULTS[r.result].toLowerCase()}`}>
               <b>Round {r.round + 1}</b>
               <span>{RESULTS[r.result]}</span>
-              {r.result !== 4 && <span className="small muted">you {tickPct(r.move)} · market {tickPct(r.market)}</span>}
+              {r.result !== 4 && <span className="small muted">{yours ? "you" : "picks"} {tickPct(r.move)} · market {tickPct(r.market)}</span>}
               {r.result === 4 && <span className="small muted">settled too late, nothing moved</span>}
             </div>
           ))}
         </div>
       )}
+    </section>
+  );
+}
+
+// ───────────── Runs ─────────────
+
+function Runs({ L, ladderKey, shownId }: { L: Ladder; ladderKey: SoloKey; shownId?: number }) {
+  if (L.runs.length === 0) return null;
+  const link = (id: number) => `/solo?${ladderKey === "quick" ? "" : `ladder=${ladderKey}&`}entry=${id}`;
+  return (
+    <section className="block">
+      <div className="block-head">
+        <h2 className="display-sm">Runs</h2>
+        <span className="muted">Every run on this ladder, read from Base. Open one to see its picks and results; no wallet needed.</span>
+      </div>
+      <div className="solo-pots">
+        {L.runs.map((r) => (
+          <Link key={r.id} to={link(r.id)} className={`chip ${r.id === shownId ? "chip-ink" : "chip-white"}`}>
+            Run #{r.id + 1} · {short(r.player)} · rounds {r.firstRound + 1}–{r.lastRound + 1} · {r.released ? "finished" : "playing"}
+          </Link>
+        ))}
+      </div>
     </section>
   );
 }

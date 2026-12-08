@@ -46,14 +46,18 @@ export type Ladder = {
   /** The round the marks belong to, when they are exact; live estimates need them. */
   markedRound?: number;
   mine?: SoloEntry;
+  /** The run shown on the page: ?entry=N, else the connected wallet's live run. */
+  shown?: SoloEntry;
+  /** Every run so far, newest first (at most 30). */
+  runs: { id: number; player: Address; firstRound: number; lastRound: number; released: boolean }[];
   loadedAt: number;
 };
 
 const S = (address: Address) => ({ address, abi: SoloLadderAbi }) as const;
 
-export async function readLadder(address: Address, me?: Address): Promise<Ladder> {
+export async function readLadder(address: Address, me?: Address, entryId?: number): Promise<Ladder> {
   const L = S(address);
-  const [name, start, roundLength, currentRound, roundsSettled, settleDue, live, stockCount, pots, markedBoundary, hasMarks, marksExact, myLive] =
+  const [name, start, roundLength, currentRound, roundsSettled, settleDue, live, stockCount, pots, markedBoundary, hasMarks, marksExact, myLive, entryCount] =
     await client.multicall({
       allowFailure: false,
       contracts: [
@@ -70,6 +74,7 @@ export async function readLadder(address: Address, me?: Address): Promise<Ladder
         { ...L, functionName: "hasMarks" },
         { ...L, functionName: "marksExact" },
         { ...L, functionName: "liveEntryOf", args: [me ?? "0x0000000000000000000000000000000000000000"] },
+        { ...L, functionName: "entryCount" },
       ],
     });
   const n = Number(stockCount);
@@ -121,12 +126,24 @@ export async function readLadder(address: Address, me?: Address): Promise<Ladder
   let mine: SoloEntry | undefined;
   const [hasLive, myId] = myLive as readonly [boolean, bigint];
   if (me && hasLive) mine = await readEntry(address, Number(myId), n, Number(roundsSettled));
+  const count = Number(entryCount);
+  const shownId = entryId !== undefined && entryId >= 0 && entryId < count ? entryId : undefined;
+  const shown = shownId === undefined ? mine : shownId === mine?.id ? mine : await readEntry(address, shownId, n, Number(roundsSettled));
+
+  const runIds = [...Array(Math.min(count, 30)).keys()].map((k) => count - 1 - k);
+  const runReads = runIds.length
+    ? await client.multicall({ allowFailure: false, contracts: runIds.map((i) => ({ ...L, functionName: "entryAt", args: [BigInt(i)] }) as const) })
+    : [];
+  const runs = runReads.map((r, k) => {
+    const e = r as { player: Address; firstRound: number; lastRound: number; released: boolean };
+    return { id: runIds[k], player: getAddress(e.player), firstRound: Number(e.firstRound), lastRound: Number(e.lastRound), released: e.released };
+  });
 
   return {
     address, name: name as string, start: Number(start), roundLength: Number(roundLength), currentRound: Number(currentRound),
     roundsSettled: Number(roundsSettled), settleDue: settleDue as boolean, live: (live as readonly bigint[]).length, stocks,
     markedRound: hasMarks && marksExact ? Number(markedBoundary) : undefined,
-    mine, loadedAt: Math.floor(Date.now() / 1000),
+    mine, shown, runs, loadedAt: Math.floor(Date.now() / 1000),
   };
 }
 
