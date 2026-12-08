@@ -6,7 +6,8 @@
     "dry-run": "node live-dry-run.mjs",
     "keeper": "node keeper.mjs",
     "start": "node keeper.mjs",
-    "test": "node --test keeper.test.mjs"
+    "test": "node --test keeper.test.mjs",
+    "check": "node check-live.mjs"
   },
   "dependencies": {
     "ox": "^0.14.67",

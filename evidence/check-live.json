@@ -1,0 +1,68 @@
+{
+  "checkedAt": "2026-12-08T02:54:26.795Z",
+  "block": 67540455,
+  "rpc": "https://mainnet.base.org",
+  "site": "https://hostile.nerom.site",
+  "results": [
+    {
+      "ok": true,
+      "claim": "LeagueFactory is deployed on Base mainnet",
+      "detail": "0xde8bEbCeeAC160DeC0C09C2286a1d29a564ee997, block 59016290"
+    },
+    {
+      "ok": true,
+      "claim": "LeagueCoins is deployed on Base mainnet",
+      "detail": "0xf84A05F17545f52914c82eB89b8aDb52e02770D6, block 59016294"
+    },
+    {
+      "ok": true,
+      "claim": "LeagueFactory source is verified on Sourcify",
+      "detail": "exact_match (runtime exact_match, creation exact_match)"
+    },
+    {
+      "ok": true,
+      "claim": "LeagueCoins source is verified on Sourcify",
+      "detail": "exact_match (runtime exact_match, creation exact_match)"
+    },
+    {
+      "ok": true,
+      "claim": "The draft list is 25 stocks, each with a live Aerodrome stock/USDC pool and a 30-min TWAP",
+      "detail": "25 of 25 pools trade the stock against USDC and answer observe([1800, 0])"
+    },
+    {
+      "ok": true,
+      "claim": "Stonks Exchange launcher and fee locker exist on Base",
+      "detail": "0xD58a240995405941cdbA41cd35d7920F2B212B4a, 0x43555104f569D17026037E5637691b95c79fD03A"
+    },
+    {
+      "ok": null,
+      "claim": "Leagues created by the factory",
+      "detail": "0 so far"
+    },
+    {
+      "ok": null,
+      "claim": "Keeper wallet",
+      "detail": "0x0c686564cbfef521ed290Ce2237C3D3aeE291655: 0 transactions sent, 0 ETH"
+    },
+    {
+      "ok": true,
+      "claim": "The app is live",
+      "detail": "https://hostile.nerom.site → HTTP 200"
+    },
+    {
+      "ok": true,
+      "claim": "The share card function returns a PNG",
+      "detail": "image/png, 270762 bytes"
+    },
+    {
+      "ok": true,
+      "claim": "Link-preview bots get tags, never the app: the site card, and a league card per league link",
+      "detail": "/ → https://hostile.nerom.site/og.png; /l/<league> → https://hostile.nerom.site/api/og?league=0xde8bEbCeeAC160DeC0C09C2286a1d29a564ee997"
+    },
+    {
+      "ok": true,
+      "claim": "Dry run record: 8 picks, 4 slices, a league coin and a champion",
+      "detail": "block 58992480: 8 picks, 4 slices, champion \"Theta Gang\""
+    }
+  ]
+}
