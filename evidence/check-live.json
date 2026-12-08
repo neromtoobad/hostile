@@ -1,6 +1,6 @@
 {
-  "checkedAt": "2026-12-08T02:54:26.795Z",
-  "block": 67540455,
+  "checkedAt": "2026-12-08T03:28:32.327Z",
+  "block": 67550683,
   "rpc": "https://mainnet.base.org",
   "site": "https://hostile.nerom.site",
   "results": [
@@ -16,12 +16,32 @@
     },
     {
       "ok": true,
+      "claim": "SoloLadderQuick is deployed on Base mainnet",
+      "detail": "0x37C61a04e041975855424333319E0dA35793bA8E, block 67545795"
+    },
+    {
+      "ok": true,
+      "claim": "SoloLadderDaily is deployed on Base mainnet",
+      "detail": "0x4ae87fF2dD8Fc4e4718b7C12F0F488625D15EF02, block 67545801"
+    },
+    {
+      "ok": true,
       "claim": "LeagueFactory source is verified on Sourcify",
       "detail": "exact_match (runtime exact_match, creation exact_match)"
     },
     {
       "ok": true,
       "claim": "LeagueCoins source is verified on Sourcify",
+      "detail": "exact_match (runtime exact_match, creation exact_match)"
+    },
+    {
+      "ok": true,
+      "claim": "SoloLadderQuick source is verified on Sourcify",
+      "detail": "exact_match (runtime exact_match, creation exact_match)"
+    },
+    {
+      "ok": true,
+      "claim": "SoloLadderDaily source is verified on Sourcify",
       "detail": "exact_match (runtime exact_match, creation exact_match)"
     },
     {
@@ -37,7 +57,27 @@
     {
       "ok": null,
       "claim": "Leagues created by the factory",
-      "detail": "0 so far"
+      "detail": "1: \"UCL\" 0x03eaF79e4eCaC3e53168afaD1889020FB0844F11: lobby, 0 weeks settled"
+    },
+    {
+      "ok": true,
+      "claim": "SoloLadderQuick plays the same 25 stocks and pools as the factory",
+      "detail": "25 stocks, all match; rounds of 1 h"
+    },
+    {
+      "ok": null,
+      "claim": "SoloLadderQuick state",
+      "detail": "round 0, 0 rounds settled, 0 entries ever, 0 playing now, 0 pots holding shares"
+    },
+    {
+      "ok": true,
+      "claim": "SoloLadderDaily plays the same 25 stocks and pools as the factory",
+      "detail": "25 stocks, all match; rounds of 24 h"
+    },
+    {
+      "ok": null,
+      "claim": "SoloLadderDaily state",
+      "detail": "round 0, 0 rounds settled, 0 entries ever, 0 playing now, 0 pots holding shares"
     },
     {
       "ok": null,
@@ -63,6 +103,16 @@
       "ok": true,
       "claim": "Dry run record: 8 picks, 4 slices, a league coin and a champion",
       "detail": "block 58992480: 8 picks, 4 slices, champion \"Theta Gang\""
+    },
+    {
+      "ok": true,
+      "claim": "Solo dry run record: 3 players, 6 real buys, 2 rounds scored, shares paid into and out of the pots, all sent home",
+      "detail": "block 67545227: 6 buys, 2 rounds, 8 into pots, 1 out, 6 holdings sent home"
+    },
+    {
+      "ok": true,
+      "claim": "The Play solo page is in the live app",
+      "detail": "https://hostile.nerom.site/solo serves the solo page"
     }
   ]
 }

@@ -130,6 +130,41 @@ await check("Leagues created by the factory", async () => {
   info("Leagues created by the factory", `${leagues.length}: ${rows.join("; ")}`);
 });
 
+// 5b. The solo ladders ("you vs the market"): same stocks and pools as the factory, and their state.
+const soloAbi = parseAbi([
+  "function name() view returns (string)",
+  "function roundLength() view returns (uint256)",
+  "function stockCount() view returns (uint256)",
+  "function stockAt(uint256 id) view returns ((address token, address pool, bool usdcIsToken0))",
+  "function currentRound() view returns (uint256)",
+  "function roundsSettled() view returns (uint256)",
+  "function entryCount() view returns (uint256)",
+  "function liveEntries() view returns (uint256[])",
+  "function pots() view returns (uint256[])",
+]);
+for (const [name, c] of Object.entries(deployments.contracts).filter(([n]) => n.startsWith("SoloLadder"))) {
+  const claim = `${name} plays the same 25 stocks and pools as the factory`;
+  await check(claim, async () => {
+    const [[tokens, pools], n, len] = await Promise.all([
+      pub.readContract({ address: FACTORY, abi: factoryAbi, functionName: "stocks" }),
+      pub.readContract({ address: c.address, abi: soloAbi, functionName: "stockCount" }),
+      pub.readContract({ address: c.address, abi: soloAbi, functionName: "roundLength" }),
+    ]);
+    const stocks = await pub.multicall({
+      allowFailure: false,
+      contracts: [...Array(Number(n)).keys()].map((i) => ({ address: c.address, abi: soloAbi, functionName: "stockAt", args: [BigInt(i)] })),
+    });
+    const match = stocks.length === tokens.length && stocks.every((s, i) => same(s.token, tokens[i]) && same(s.pool, pools[i]));
+    (match ? pass : fail)(claim, `${stocks.length} stocks, ${match ? "all match" : "they differ"}; rounds of ${Number(len) / 3600} h`);
+  });
+  await check(`${name} state`, async () => {
+    const r = (fn) => pub.readContract({ address: c.address, abi: soloAbi, functionName: fn });
+    const [round, settled, entries, live, pots] = await Promise.all([r("currentRound"), r("roundsSettled"), r("entryCount"), r("liveEntries"), r("pots")]);
+    const filled = pots.filter((p) => p > 0n).length;
+    info(`${name} state`, `round ${round}, ${settled} rounds settled, ${entries} entries ever, ${live.length} playing now, ${filled} pots holding shares`);
+  });
+}
+
 // 6. The keeper wallet (state: how many transactions it has sent, and its gas money).
 await check("Keeper wallet", async () => {
   const [nonce, bal] = await Promise.all([pub.getTransactionCount({ address: KEEPER }), pub.getBalance({ address: KEEPER })]);
@@ -170,6 +205,19 @@ await check("Dry run record: 8 picks, 4 slices, a league coin and a champion", a
   const ok = d.picks.length === 8 && d.slices.length === 4 && d.leagueCoin && d.champion;
   (ok ? pass : fail)("Dry run record: 8 picks, 4 slices, a league coin and a champion",
     `block ${d.pinnedBlock}: ${d.picks.length} picks, ${d.slices.length} slices, champion "${d.champion?.team}"`);
+});
+
+await check("Solo dry run record: 3 players, 6 real buys, 2 rounds scored, shares paid into and out of the pots, all sent home", async () => {
+  const claim = "Solo dry run record: 3 players, 6 real buys, 2 rounds scored, shares paid into and out of the pots, all sent home";
+  const d = JSON.parse(readFileSync(new URL("evidence/dry-run-solo-67545227.json", root)));
+  const ok = d.buys.length === 6 && d.rounds.length === 2 && d.intoPot.length > 0 && d.fromPot.length > 0 && d.released.length === 6;
+  (ok ? pass : fail)(claim, `block ${d.pinnedBlock}: ${d.buys.length} buys, ${d.rounds.length} rounds, ${d.intoPot.length} into pots, ${d.fromPot.length} out, ${d.released.length} holdings sent home`);
+});
+await check("The Play solo page is in the live app", async () => {
+  const html = await (await fetch(`${SITE}/solo`)).text();
+  const js = html.match(/assets\/index-[^"]+\.js/)?.[0];
+  const ok = js && (await (await fetch(`${SITE}/${js}`)).text()).includes("You vs the market");
+  (ok ? pass : fail)("The Play solo page is in the live app", `${SITE}/solo ${ok ? "serves the solo page" : "has no solo page"}`);
 });
 
 // Report.
