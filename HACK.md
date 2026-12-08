@@ -1,7 +1,7 @@
 # Event
 
 - **Event:** Base "Stocks Maxxing Season" — https://www.base.org/stocksmaxxing (rules: /stocksmaxxing/rules)
-- **Window:** Nov 5 2026 → **Dec 5 2026 23:59 UTC**. This repo's first commit is Nov 17 2026, inside the window.
+- **Window:** Nov 5 2026 → **Dec 12 2026 23:59 UTC** (moved from Dec 5; base.org checked Dec 8). This repo's first commit is Nov 17 2026, inside the window.
 - **Submit:** a public X post with a video demo tagging @buildonbase, plus the submission form (X link + track).
 - **Tracks we target:** Track 1 "Meme & Community Economies" (fee-funded stock treasuries, stock-quoted community coins), the Stonks Exchange partner prize (league coins launch through its launcher, priced in a stock), and the build-in-public award.
 - **Eligibility:** apps that let US users trade are ineligible, so the app blocks US visitors.

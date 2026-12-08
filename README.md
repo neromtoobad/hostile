@@ -1,6 +1,6 @@
 # Hostile — a fantasy stock league where every pick is a real share, and the loser hands 10% to the winner
 
-**Live:** [hostile.nerom.site](https://hostile.nerom.site) (blocked for US visitors) · **Video:** not recorded yet · **Built at:** Base Stocks Maxxing Season, Nov 5 – Dec 5 2026 (Track 1: Meme & Community Economies, Stonks Exchange partner prize)
+**Live:** [hostile.nerom.site](https://hostile.nerom.site) (blocked for US visitors) · **Video:** not recorded yet · **Built at:** Base Stocks Maxxing Season, Nov 5 – Dec 12 2026 (Track 1: Meme & Community Economies, Stonks Exchange partner prize)
 
 **Contracts (Base mainnet, source verified):** [LeagueFactory `0xde8b…e997`](https://basescan.org/address/0xde8bEbCeeAC160DeC0C09C2286a1d29a564ee997) · [LeagueCoins `0xf84A…70D6`](https://basescan.org/address/0xf84A05F17545f52914c82eB89b8aDb52e02770D6) ([Sourcify](https://repo.sourcify.dev/8453/0xde8bEbCeeAC160DeC0C09C2286a1d29a564ee997), [deploy record](evidence/deployments.base.json))
 
@@ -13,8 +13,11 @@ No league has been played on mainnet yet (see [Not built yet](#not-built-yet)).
 
 ## For judges: verify in 2 minutes
 
+The short version, with the four questions we'd ask answered in code, is [JUDGES.md](JUDGES.md).
+
 | Do this | You see |
 |---|---|
+| `cd tools && npm ci && npm run check` (no wallet, no key) | PASS or FAIL for each claim below that can be read from Base mainnet or the live app, plus how many leagues exist and what the keeper has sent. Last run: [evidence/check-live.json](evidence/check-live.json), 10 passed, 0 failed |
 | Open [hostile.nerom.site](https://hostile.nerom.site) (no wallet needed) | The 25 draftable stocks with prices read live from their Aerodrome pools; each stock's mascot hops or sulks with its real 30-minute move |
 | Open [hostile.nerom.site/api/og](https://hostile.nerom.site/api/og) | The share card X shows for a Hostile link, drawn by the live function (league links get their own card with that league's on-chain numbers) |
 | `cd contracts && forge test` | 25 passing tests: draft buys, TWAP guards, slices, captain lock, byes, blocked wallets, league coin fees |
@@ -60,7 +63,7 @@ The [official rules](https://www.base.org/stocksmaxxing/rules) say judges score 
 | "Ship a demonstrable stock-linked product or feature during the season" | Factory and LeagueCoins live on Base mainnet (Nov 18), app live at hostile.nerom.site, first commit Nov 17. Every action is a stock-token buy or transfer. |
 | Stonks Exchange (launchpad partner) | League coins launch through Stonks' real launcher with `LeagueCoins` as fee owner; tested on real mainnet state in the dry run. |
 | "A public post on X that includes a video demo" | Not done yet: the video and post come after the first real league. |
-| Build-in-public award | Not done yet: no progress posts on X so far. |
+| Build-in-public award | A chain of progress posts from [@NeromStudio](https://x.com/NeromStudio) since Nov 25, tagging @buildonbase, each quoting the one before ([first post](https://x.com/NeromStudio/status/2125658276696145921)). |
 | Eligibility: apps that let US users trade are ineligible | Edge middleware blocks US visitors (`web/middleware.js:5`). |
 
 ## What's real
@@ -70,7 +73,7 @@ The [official rules](https://www.base.org/stocksmaxxing/rules) say judges score 
 | LeagueFactory (25 stocks) and LeagueCoins | **live on Base mainnet**, source verified (Sourcify exact match). No league created yet | [factory deploy tx](https://basescan.org/tx/0xa60e7451335d386f5b2fa089c7af5a873fb7dcd9d4f24835794a200cf9532674) · [LeagueCoins deploy tx](https://basescan.org/tx/0xa6fdf361ac0b51bcc95731629159b87f1ee78f450ef5af652074ec71779d21cb) |
 | Web app | **live** at [hostile.nerom.site](https://hostile.nerom.site) (Vercel), reads Base mainnet directly: no backend, no database. Home, lobby, join and draft room checked; the season and final screens have not run with a real league yet | `web/src/lib/league.ts` |
 | Buying stocks, reading TWAPs, moving shares, launching and harvesting a league coin on Stonks Exchange | run against **real Base mainnet state and the real Stonks Exchange contracts** with `eth_simulateV1` (no money moved) | `tools/live-dry-run.mjs`, `evidence/` |
-| Keeper (`tools/keeper.mjs`) | **running, has sent nothing yet.** Hosted on Railway since 19 November 2026, checking the factory once a minute from its own wallet [`0x0c68…1655`](https://basescan.org/address/0x0c686564cbfef521ed290Ce2237C3D3aeE291655). There is no league yet and that wallet holds no ETH yet, so it has not sent a mainnet transaction. On a local fork it spots a league whose pick clock ran out | `tools/keeper.test.mjs` |
+| Keeper (`tools/keeper.mjs`) | **running, has sent nothing yet.** Hosted on Railway since 19 November 2026, checking the factory once a minute (its log on Dec 8: "pass: 0 leagues, 0 open, 0 due") from its own wallet [`0x0c68…1655`](https://basescan.org/address/0x0c686564cbfef521ed290Ce2237C3D3aeE291655). There is no league yet and that wallet holds no ETH yet, so it has not sent a mainnet transaction. On a local fork it spots a league whose pick clock ran out | `tools/keeper.test.mjs` |
 | Share cards (`/api/og`) | **live; league cards not yet drawn on mainnet**, because no league exists there. The site card is served by the live function. On a local fork of Base, the same function drew the lobby card of a real league made through the factory. The draft, season, squad and match layouts were checked only with made-up squads fed straight to the card code (that test data is not in the repo), since a fork cannot run picks | `web/api/og.ts`, `web/src/share/cards.ts` |
 | Builder Code | **wired, off.** No code is registered yet, so today's transactions carry no suffix | `web/src/lib/builder.ts` |
 | Test mocks | **simulated**: `contracts/test/mocks/` replace the stock tokens, pools and Stonks Exchange in unit tests, because Coinbase's B20 tokens are precompiles that a local fork can't run | the dry run covers the real contracts instead |
@@ -182,7 +185,7 @@ cd contracts && source ../.env && forge script script/Deploy.s.sol --rpc-url bas
 
 ## Built at the event
 
-- **First commit:** Nov 17 2026 (`16e035e`), inside the Nov 5 – Dec 5 window. All contracts, tests, tools and the web app were written for this event.
+- **First commit:** Nov 17 2026 (`16e035e`), inside the Nov 5 – Dec 12 window. All contracts, tests, tools and the web app were written for this event.
 - **Libraries:** [forge-std](https://github.com/foundry-rs/forge-std) (tests), React, Vite, wagmi, viem. No contract library is vendored; the token helpers are our own (`contracts/src/lib/`).
 - **Prior work:** none of our earlier code is in this repo. The mascot art style was guided by the author's own mascots from an earlier project, used as a style reference only; every mascot here is a new render ([CREDITS.md](web/public/mascots/CREDITS.md)).
 
