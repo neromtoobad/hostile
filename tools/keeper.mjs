@@ -1,8 +1,9 @@
 // Keeper: keeps Hostile leagues moving when nobody presses the button.
 //
-// It only calls the two functions that anyone is allowed to call (League.sol):
-//   autopick()   when a manager's pick clock has run out
-//   settleWeek() when a matchup week has ended
+// It only calls functions that anyone is allowed to call:
+//   autopick()    League.sol, when a manager's pick clock has run out
+//   settleWeek()  League.sol, when a matchup week has ended
+//   settle(200)   SoloLadder.sol, when a solo round has ended and someone is playing
 // It has no special rights and never holds anyone's money: the wallet only pays gas.
 //
 //   node tools/keeper.mjs            watch every league from the factory, forever
@@ -13,6 +14,7 @@
 //                  runs in watch-only mode: it reports what is due and sends nothing.
 //   BASE_RPC       RPC URL (default https://mainnet.base.org)
 //   FACTORY        LeagueFactory address (default: the mainnet deployment)
+//   SOLO           comma-separated SoloLadder addresses (default: the Quick and Daily ladders)
 //   INTERVAL       seconds between passes (default 60)
 //   GRACE          extra seconds a manager gets after their pick clock before the keeper
 //                  autopicks for them (default 60)
@@ -27,6 +29,8 @@ const RPC = process.env.BASE_RPC || "https://mainnet.base.org";
 const FACTORY = process.env.FACTORY || "0xde8bEbCeeAC160DeC0C09C2286a1d29a564ee997";
 const INTERVAL = Number(process.env.INTERVAL || 60);
 const GRACE = BigInt(process.env.GRACE || 60);
+const SOLO = (process.env.SOLO || "0x37C61a04e041975855424333319E0dA35793bA8E,0x4ae87fF2dD8Fc4e4718b7C12F0F488625D15EF02")
+  .split(",").map((a) => a.trim()).filter(Boolean);
 const ONCE = process.argv.includes("--once");
 const MAX_ACTIONS_PER_PASS = 12; // a league with many expired picks catches up over several passes
 
@@ -41,6 +45,13 @@ const leagueAbi = parseAbi([
   "function config() view returns (uint256 entryFee, uint8 maxManagers, uint8 rosterSize, uint8 seasonWeeks, uint32 weekLength, uint32 pickWindow, uint8 treasuryStock)",
   "function autopick()",
   "function settleWeek()",
+]);
+const soloAbi = parseAbi([
+  "function name() view returns (string)",
+  "function settleDue() view returns (bool)",
+  "function liveEntries() view returns (uint256[])",
+  "function roundsSettled() view returns (uint256)",
+  "function settle(uint256 maxRounds)",
 ]);
 const DRAFTING = 1, SEASON = 2, FINISHED = 3;
 
@@ -65,6 +76,10 @@ export function dueAction({ phase, pickDeadline, seasonStart, weeksSettled, week
   return null;
 }
 
+/** A solo ladder only needs settling when a round has ended and someone is playing. Rounds
+ *  nobody plays are skipped by the contract itself the next time anyone settles. */
+export const soloDue = ({ settleDue, live }) => settleDue && live > 0;
+
 async function readLeague(address) {
   const c = { address, abi: leagueAbi };
   const [name, phase, pickDeadline, pickNumber, seasonStart, weeksSettled, config] = await pub.multicall({
@@ -78,12 +93,12 @@ async function readLeague(address) {
   return { address, name, phase, pickDeadline, pickNumber, seasonStart, weeksSettled, weekLength: BigInt(config[4]) };
 }
 
-async function act(league, fn) {
+async function act(league, fn, abi = leagueAbi, args = undefined) {
   const label = `${league.name} (${league.address.slice(0, 8)}…) ${fn}`;
   // Ask the node first. A revert here is normal (someone else got there first, or the price
   // guard refuses the buy right now), so we skip and look again on the next pass.
   try {
-    await pub.simulateContract({ address: league.address, abi: leagueAbi, functionName: fn, account: account?.address });
+    await pub.simulateContract({ address: league.address, abi, functionName: fn, args, account: account?.address });
   } catch (e) {
     log(`skip  ${label}: ${why(e)}`);
     return false;
@@ -92,7 +107,7 @@ async function act(league, fn) {
     log(`due   ${label} (watch-only: set KEEPER_KEY to send it)`);
     return false;
   }
-  const hash = await wallet.writeContract({ address: league.address, abi: leagueAbi, functionName: fn });
+  const hash = await wallet.writeContract({ address: league.address, abi, functionName: fn, args });
   const receipt = await pub.waitForTransactionReceipt({ hash });
   log(`${receipt.status === "success" ? "sent " : "FAIL "} ${label} https://basescan.org/tx/${hash}`);
   return receipt.status === "success";
@@ -118,7 +133,19 @@ async function pass() {
       if (league.phase === FINISHED) { finished.add(address); break; }
     }
   }
-  return { leagues: leagues.length, open, actions };
+  let solo = 0;
+  for (const address of SOLO) {
+    const c = { address, abi: soloAbi };
+    const [name, settleDue, live] = await pub.multicall({
+      allowFailure: false,
+      contracts: [{ ...c, functionName: "name" }, { ...c, functionName: "settleDue" }, { ...c, functionName: "liveEntries" }],
+    });
+    if (!soloDue({ settleDue, live: live.length })) continue;
+    solo++;
+    actions++;
+    await act({ address, name: `Solo ${name}` }, "settle", soloAbi, [200n]);
+  }
+  return { leagues: leagues.length, open, actions, solo };
 }
 
 async function main() {
@@ -132,7 +159,7 @@ async function main() {
   for (;;) {
     try {
       const r = await pass();
-      log(`pass: ${r.leagues} leagues, ${r.open} open, ${r.actions} due`);
+      log(`pass: ${r.leagues} leagues, ${r.open} open, ${SOLO.length} solo ladders, ${r.actions} due`);
     } catch (e) {
       log(`pass failed: ${why(e)}`);
     }
