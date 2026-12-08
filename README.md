@@ -2,14 +2,18 @@
 
 **Live:** [hostile.nerom.site](https://hostile.nerom.site) (blocked for US visitors) · **Video:** not recorded yet · **Built at:** Base Stocks Maxxing Season, Nov 5 – Dec 12 2026 (Track 1: Meme & Community Economies, Stonks Exchange partner prize)
 
-**Contracts (Base mainnet, source verified):** [LeagueFactory `0xde8b…e997`](https://basescan.org/address/0xde8bEbCeeAC160DeC0C09C2286a1d29a564ee997) · [LeagueCoins `0xf84A…70D6`](https://basescan.org/address/0xf84A05F17545f52914c82eB89b8aDb52e02770D6) ([Sourcify](https://repo.sourcify.dev/8453/0xde8bEbCeeAC160DeC0C09C2286a1d29a564ee997), [deploy record](evidence/deployments.base.json))
+**Contracts (Base mainnet, source verified):** [LeagueFactory `0xde8b…e997`](https://basescan.org/address/0xde8bEbCeeAC160DeC0C09C2286a1d29a564ee997) · [LeagueCoins `0xf84A…70D6`](https://basescan.org/address/0xf84A05F17545f52914c82eB89b8aDb52e02770D6) · solo ladders [Quick `0x37C6…bA8E`](https://basescan.org/address/0x37C61a04e041975855424333319E0dA35793bA8E) and [Daily `0x4ae8…EF02`](https://basescan.org/address/0x4ae87fF2dD8Fc4e4718b7C12F0F488625D15EF02) ([Sourcify](https://repo.sourcify.dev/8453/0xde8bEbCeeAC160DeC0C09C2286a1d29a564ee997), [deploy record](evidence/deployments.base.json))
+
+**No friends online? Play solo.** At [hostile.nerom.site/solo](https://hostile.nerom.site/solo) you pick 1 to 3 stocks and race the average move of all 25. Trail the market and 10% of each holding goes into that stock's pot; beat it and you take up to 10% of each holding from the pot. Your shares come home after your last round (`contracts/src/SoloLadder.sol`).
 
 **Proof so far:** a whole season played against real Base mainnet state at block 58992480, with no money spent ([evidence/dry-run-58992480.json](evidence/dry-run-58992480.json)). In it:
 - 8 draft picks bought real Coinbase stock tokens on Aerodrome.
 - A league coin launched on the real Stonks Exchange launcher, and its trading fees added 0.0876 NVDA to the champion's prize.
 - 4 weekly slices moved real shares to winners' wallets.
 
-No league has been played on mainnet yet (see [Not built yet](#not-built-yet)).
+The same was done for solo play at block 67545227 ([evidence/dry-run-solo-67545227.json](evidence/dry-run-solo-67545227.json)): 3 players, 6 real buys, 2 rounds scored while an outside buyer pumped one stock each round, shares paid into and out of the pots, and every holding sent home.
+
+No league or solo round has been played on mainnet yet (see [Not built yet](#not-built-yet)).
 
 ## For judges: verify in 2 minutes
 
@@ -17,11 +21,13 @@ The short version, with the four questions we'd ask answered in code, is [JUDGES
 
 | Do this | You see |
 |---|---|
-| `cd tools && npm ci && npm run check` (no wallet, no key) | PASS or FAIL for each claim below that can be read from Base mainnet or the live app, plus how many leagues exist and what the keeper has sent. Last run: [evidence/check-live.json](evidence/check-live.json), 10 passed, 0 failed |
+| `cd tools && npm ci && npm run check` (no wallet, no key) | PASS or FAIL for each claim below that can be read from Base mainnet or the live app, plus how many leagues exist and what the keeper has sent. Last run: [evidence/check-live.json](evidence/check-live.json), 18 passed, 0 failed |
 | Open [hostile.nerom.site](https://hostile.nerom.site) (no wallet needed) | The 25 draftable stocks with prices read live from their Aerodrome pools; each stock's mascot hops or sulks with its real 30-minute move |
 | Open [hostile.nerom.site/api/og](https://hostile.nerom.site/api/og) | The share card X shows for a Hostile link, drawn by the live function (league links get their own card with that league's on-chain numbers) |
-| `cd contracts && forge test` | 25 passing tests: draft buys, TWAP guards, slices, captain lock, byes, blocked wallets, league coin fees |
+| Open [hostile.nerom.site/solo](https://hostile.nerom.site/solo) (no wallet needed) | The solo ladders read from Base: the round clock, how many are playing, the pots, and the 25 stocks to pick from |
+| `cd contracts && forge test` | 40 passing tests: draft buys, TWAP guards, slices, captain lock, byes, blocked wallets, league coin fees, and 15 for solo play |
 | `cd contracts && forge build && cd .. && node tools/live-dry-run.mjs` | A full season on today's Base mainnet state: real buys, real price reads, a real Stonks Exchange coin launch and fee harvest, real B20 transfers, saved to `evidence/` |
+| `cd contracts && forge build && cd .. && node tools/live-dry-run-solo.mjs` | Two solo rounds on today's Base mainnet state, with an outside buyer pumping one stock each round, saved to `evidence/` |
 | Open [evidence/dry-run-58992480.json](evidence/dry-run-58992480.json) | Picks with the price paid per share, the league coin and its harvest, week results, slices, the champion, and the final wallets (raw and dividend-adjusted balances) |
 
 ## Claims (each one checkable today)
@@ -47,11 +53,19 @@ The short version, with the four questions we'd ask answered in code, is [JUDGES
 | The app reads every league, price and score from Base; nothing is stored off-chain | `web/src/lib/leagueRead.ts:103` `readLeague` | open any page; the RPC calls are in the network tab |
 | Live scores in the app use the same 30-minute pool TWAP as the contract, labelled as estimates until settled | `web/src/lib/leagueRead.ts:184`, `web/src/pages/League.tsx:305` | compare with `weekScore` after `settleWeek` |
 | Each button sends one real transaction and links it on BaseScan | `web/src/components/Tx.tsx:18`, `:62` | any join, pick or settle |
-| A keeper script finds leagues with an expired pick clock or an ended week and calls `autopick` / `settleWeek` for them, after asking the node whether the call would succeed | `tools/keeper.mjs:62` `dueAction`, `:81` `act` | `cd tools && npm test`; `node tools/keeper.mjs --once` (watch-only without a key) |
+| A keeper script finds leagues with an expired pick clock or an ended week and calls `autopick` / `settleWeek` for them, after asking the node whether the call would succeed | `tools/keeper.mjs:73` `dueAction`, `:96` `act` | `cd tools && npm test`; `node tools/keeper.mjs --once` (watch-only without a key) |
 | App transactions carry a Base Builder Code as an ERC-8021 data suffix when `VITE_BUILDER_CODE` is set | `web/src/lib/builder.ts:7`, `web/src/components/Tx.tsx:49` | the suffix for Base's documented example code matches byte for byte |
 | A league link posted on X shows a picture of that league (or one squad, or one match), drawn from the league's contract when X asks for it. Only leagues made by the factory get one | `web/api/og.ts:32` `pick`, `:37` (factory check), `web/src/share/cards.ts:198`, `:303`, `:342` | `curl -sI "https://hostile.nerom.site/api/og"` returns a PNG; a league card needs a league (see "What's real") |
 | Link-preview bots get tags that point at that picture, and never the app | `web/middleware.js:17`, `:52` | `curl -s -A Twitterbot https://hostile.nerom.site/` |
 | US visitors get a notice instead of the app | `web/middleware.js:56` | open the site from a US IP: HTTP 451 |
+| **Solo:** entering buys each pick on Aerodrome at once, with the same price guards as the draft | `contracts/src/SoloLadder.sol:135` `enter`, `:360`, `:376` | tests `test_enter_buys_each_pick_at_once_and_starts_next_round`, `test_buy_refused_while_price_is_off_its_twap`, solo dry run |
+| **Solo:** a round is scored from each pool's TWAP at the exact round end, not when someone settles | `contracts/src/SoloLadder.sol:226` `_endTicks` | test `test_score_uses_price_at_round_end_not_settle_time` |
+| **Solo:** "the market" is the average move of every stock on the board, compared with your average exactly (no rounding) | `contracts/src/SoloLadder.sol:196`, `:271` `_judge` | tests `test_losing_to_the_market_puts_ten_percent_in_the_pot`, `test_tie_moves_nothing` |
+| **Solo:** trail the market and 10% of each holding goes into that stock's pot | `contracts/src/SoloLadder.sol:298` `_payIntoPots` | test `test_losing_to_the_market_puts_ten_percent_in_the_pot` |
+| **Solo:** beat it and you take from the pots of the stocks you hold, shared by holding size and capped at 10% of each holding | `contracts/src/SoloLadder.sol:310` `_payWinners`, `:321` | tests `test_beating_the_market_takes_from_the_pot_shared_by_holdings`, `test_a_winner_takes_at_most_ten_percent` |
+| **Solo:** if a start or end price can't be read exactly (settled too late), the round is void and nothing moves | `contracts/src/SoloLadder.sol:191`, `:243` `_voidRound` | tests `test_settle_far_too_late_voids_the_round`, `test_a_start_price_read_too_late_voids_the_next_round` |
+| **Solo:** after your last round your shares go to your wallet; a blocked wallet's shares are held and claimable to another wallet | `contracts/src/SoloLadder.sol:332` `_release`, `:398` `claim` | tests `test_after_going_home_a_player_can_enter_again`, `test_blocked_wallet_is_owed_and_claims_to_another_wallet` |
+| **Solo:** the keeper settles a ladder when a round has ended and someone is playing; anyone can press "Settle the round" in the app | `tools/keeper.mjs:81` `soloDue`, `contracts/src/SoloLadder.sol:169` `settle` | `cd tools && npm test` |
 
 ## Judging criteria
 
@@ -70,10 +84,11 @@ The [official rules](https://www.base.org/stocksmaxxing/rules) say judges score 
 
 | Part | Status | Proof |
 |---|---|---|
-| LeagueFactory (25 stocks) and LeagueCoins | **live on Base mainnet**, source verified (Sourcify exact match). No league created yet | [factory deploy tx](https://basescan.org/tx/0xa60e7451335d386f5b2fa089c7af5a873fb7dcd9d4f24835794a200cf9532674) · [LeagueCoins deploy tx](https://basescan.org/tx/0xa6fdf361ac0b51bcc95731629159b87f1ee78f450ef5af652074ec71779d21cb) |
+| LeagueFactory (25 stocks) and LeagueCoins | **live on Base mainnet**, source verified (Sourcify exact match). One league created so far, still in its lobby on Dec 8 (`npm run check` lists it live) | [factory deploy tx](https://basescan.org/tx/0xa60e7451335d386f5b2fa089c7af5a873fb7dcd9d4f24835794a200cf9532674) · [LeagueCoins deploy tx](https://basescan.org/tx/0xa6fdf361ac0b51bcc95731629159b87f1ee78f450ef5af652074ec71779d21cb) |
+| SoloLadder Quick (1-hour rounds) and Daily (1-day rounds, from 14:30 UTC) | **live on Base mainnet since Dec 8**, source verified (Sourcify exact match), same 25 stocks and pools as the factory. No one has entered yet | [Quick deploy tx](https://basescan.org/tx/0x07fc68698490f83993a3fed2403f0be8fab5524ce05e2f8fb224f584af5d7f9e) · [Daily deploy tx](https://basescan.org/tx/0x172910eac80a2677a6937e0981c914bc231c3cb3f5bf981ded337935e39e68e9) · solo dry run in `evidence/` |
 | Web app | **live** at [hostile.nerom.site](https://hostile.nerom.site) (Vercel), reads Base mainnet directly: no backend, no database. Home, lobby, join and draft room checked; the season and final screens have not run with a real league yet | `web/src/lib/league.ts` |
 | Buying stocks, reading TWAPs, moving shares, launching and harvesting a league coin on Stonks Exchange | run against **real Base mainnet state and the real Stonks Exchange contracts** with `eth_simulateV1` (no money moved) | `tools/live-dry-run.mjs`, `evidence/` |
-| Keeper (`tools/keeper.mjs`) | **running, has sent nothing yet.** Hosted on Railway since 19 November 2026, checking the factory once a minute (its log on Dec 8: "pass: 0 leagues, 0 open, 0 due") from its own wallet [`0x0c68…1655`](https://basescan.org/address/0x0c686564cbfef521ed290Ce2237C3D3aeE291655). There is no league yet and that wallet holds no ETH yet, so it has not sent a mainnet transaction. On a local fork it spots a league whose pick clock ran out | `tools/keeper.test.mjs` |
+| Keeper (`tools/keeper.mjs`) | **running, has sent nothing yet.** Hosted on Railway since 19 November 2026, checking the factory once a minute (its log on Dec 8, after the solo update: "pass: 1 leagues, 1 open, 2 solo ladders, 0 due") from its own wallet [`0x0c68…1655`](https://basescan.org/address/0x0c686564cbfef521ed290Ce2237C3D3aeE291655). That wallet holds no ETH yet, so it has not sent a mainnet transaction. On a local fork it spots a league whose pick clock ran out | `tools/keeper.test.mjs` |
 | Share cards (`/api/og`) | **live; league cards not yet drawn on mainnet**, because no league exists there. The site card is served by the live function. On a local fork of Base, the same function drew the lobby card of a real league made through the factory. The draft, season, squad and match layouts were checked only with made-up squads fed straight to the card code (that test data is not in the repo), since a fork cannot run picks | `web/api/og.ts`, `web/src/share/cards.ts` |
 | Builder Code | **wired, off.** No code is registered yet, so today's transactions carry no suffix | `web/src/lib/builder.ts` |
 | Test mocks | **simulated**: `contracts/test/mocks/` replace the stock tokens, pools and Stonks Exchange in unit tests, because Coinbase's B20 tokens are precompiles that a local fork can't run | the dry run covers the real contracts instead |
@@ -94,6 +109,16 @@ Fantasy stock games run on paper points, so losing costs nothing and winning pay
    - **Captain:** your captain stock counts twice.
 5. **The loser pays.** The loser sends **10% of every share they hold to the winner's wallet** (`League.sol:387`). It's a real transfer of stock tokens.
 6. **Season end.** The champion takes the treasury, and every manager's remaining shares go to their own wallet (`League.sol:405`). You keep your stocks.
+
+### Play solo: you vs the market
+
+For anyone who wants to play alone (`contracts/src/SoloLadder.sol`, page at `/solo`):
+
+1. **Enter.** Pick 1 to 3 stocks, an amount per stock ($0.10 to $1,000 in all) and 1 to 10 rounds. Each pick is bought on Aerodrome at once, with the same price guards as the draft (`SoloLadder.sol:135`).
+2. **Rounds.** Two ladders: Quick has 1-hour rounds, Daily has 1-day rounds from the New York open. Your first round is the next one to start.
+3. **Score.** At each round end, the average move of your stocks is compared with the average move of all 25 (`:271`). Same 30-minute TWAP as leagues.
+4. **Pots.** Trail the market and 10% of each holding goes into that stock's pot (`:298`). Beat it and you take up to 10% of each holding from the pots of the stocks you hold, shared with other winners by holding size (`:310`). A tie moves nothing.
+5. **Home.** After your last round your shares go to your wallet (`:332`).
 
 ### League coin (optional)
 
@@ -116,6 +141,7 @@ Fantasy stock games run on paper points, so losing costs nothing and winning pay
                               │ swap USDC → stock     ─▶ Aerodrome Slipstream stock/USDC pools
                               │ observe() TWAP ticks  ─▶ same pools (scores, buy guards)
                               │ transfer shares       ─▶ Coinbase B20 stock tokens (precompiles)
+ SoloLadder (Quick, Daily) ── same pools: buys, TWAP scores, per-stock pots
  LeagueCoins ──launch/harvest─▶ Stonks Exchange launcher + locker ─▶ fees → League.fundTreasury
 ```
 
@@ -135,7 +161,11 @@ Fantasy stock games run on paper points, so losing costs nothing and winning pay
 - **Draft order** is shuffled with Base's `prevrandao`. On an L2 the sequencer could influence that.
 - **Coinbase controls each stock's transfer policy.** Today all 28 liquid stocks use policy 5, a blocklist, and contracts are allowed. If Coinbase blocks a wallet, that wallet's shares wait in the league and can be claimed to another wallet. If Coinbase blocks the league contract itself, its shares are stuck until Coinbase unblocks it. We can't prevent that.
 - **US users** are not allowed to trade under the event rules. The app's edge middleware blocks US visitors (`web/middleware.js`). The contracts themselves are open, like any contract on Base.
-- **The keeper has no special rights.** It calls `autopick` and `settleWeek`, which anyone can call, and its wallet only pays gas. If it stops, any player can press the same buttons in the app.
+- **The keeper has no special rights.** It calls `autopick`, `settleWeek` and the solo ladders' `settle`, which anyone can call, and its wallet only pays gas. If it stops, any player can press the same buttons in the app.
+- **Solo ladders have no owner.** Nobody can change their stocks, rounds or pots. `settle` is open to anyone.
+  - A round settled long after it ended (past the pools' price history) is void: nothing moves. The keeper and the app's "Settle the round" button exist to avoid that.
+  - Pots are per stock. A winner only takes from the pots of the stocks they hold, so with few players a winner may get nothing. Shares in a pot stay in the contract for later winners of that stock; there is no way to take them out otherwise.
+  - A Daily round starts at 14:30 UTC, the New York open in winter; in summer it starts an hour before the open.
 - **League coins rely on Stonks Exchange.**
   - The coin's liquidity is locked for good in Stonks' locker, which can't be upgraded.
   - Stonks keeps 25–30% of trading fees (set per tier when the coin launches).
@@ -144,7 +174,8 @@ Fantasy stock games run on paper points, so losing costs nothing and winning pay
 
 ## Not built yet
 
-- The first real league on mainnet (the contracts are live; no league has been played yet).
+- The first real league on mainnet (the contracts are live; one league is in its lobby, none has been played yet).
+- The first solo entry on mainnet (both ladders are live; nobody has entered yet).
 - The demo video and the X post.
 - The keeper's first real transaction. It is hosted and watching, but its wallet is not funded and no league exists, so until then a player presses "Settle the week" or "Autopick for them".
 - A registered Builder Code. The app is ready to send it (`VITE_BUILDER_CODE`); none is set.

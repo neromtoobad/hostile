@@ -24,3 +24,4 @@
   - The payout is a real stock-token transfer that anyone can see on BaseScan.
 - **Useful with one user on day one:** create a league with friends. The draft alone gets you a real stock portfolio.
 - **WOW:** the losing manager's NVDA lands in the winner's wallet, and BaseScan shows the transfer.
+- **Solo mode (added Dec 8):** "you vs the market" for people without a league. Pick 1 to 3 stocks, race the average move of all 25 each round; trailing pays 10% of each holding into that stock's pot, beating it takes from the pot. Two ladders live on mainnet: Quick (1-hour rounds) and Daily (1-day rounds).
