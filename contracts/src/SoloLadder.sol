@@ -70,6 +70,7 @@ contract SoloLadder {
     mapping(uint256 => int24) public markTick; // stock id => TWAP tick at boundary `markedBoundary`
     uint256 public markedBoundary;
     bool public hasMarks;
+    bool public marksExact; // false when the marks are today's price, not the boundary's
 
     mapping(uint256 => int256) public marketMove; // round => average move of every stock (ticks)
     mapping(uint256 => mapping(uint256 => int256)) public entryMove; // entry => round => average move of its picks
@@ -176,63 +177,75 @@ contract SoloLadder {
     }
 
     function _settleRound(uint256 r) internal {
-        uint256 end = roundEnd(r);
-        uint256 liveCount = _live.length;
-        if (liveCount == 0) {
-            hasMarks = false; // the next player's first round needs a fresh start price
+        (uint256[] memory ids, uint256 players, bool nextNeedsStart) = _playersOf(r);
+        if (players == 0 && !nextNeedsStart) {
+            hasMarks = false; // nobody needs prices for this boundary: skip it cheaply
             emit RoundSkipped(r);
             return;
         }
 
-        // Price ticks at the end of this round. They are also the start of the next one, so they
-        // are kept whenever anyone is still playing.
-        uint256 nStocks = _stocks.length;
-        int24[] memory endTick = new int24[](nStocks);
-        bool exact = true;
-        uint32 ago = uint32(block.timestamp - end);
-        for (uint256 i; i < nStocks; i++) {
-            Stock memory s = _stocks[i];
-            (bool ok, int24 t) = PoolPrice.tryTwapTick(s.pool, TWAP_WINDOW, ago);
-            if (!ok) {
-                exact = false; // history too short for the exact time: use now, and void the round
-                t = PoolPrice.twapTick(s.pool, TWAP_WINDOW, 0);
-            }
-            endTick[i] = PoolPrice.stockTick(t, s.usdcIsToken0);
-        }
-        bool haveStart = hasMarks && markedBoundary == r;
-
-        // Who plays this round.
-        uint256[] memory ids = new uint256[](liveCount);
-        uint256 players;
-        for (uint256 i; i < liveCount; i++) {
-            uint256 id = _live[i];
-            if (_entries[id].firstRound <= r) ids[players++] = id;
-        }
-
-        bool void_ = players > 0 && (!haveStart || !exact);
-        int256 marketSum;
-        if (players > 0 && !void_) {
-            for (uint256 i; i < nStocks; i++) marketSum += int256(endTick[i]) - int256(markTick[i]);
-            marketMove[r] = marketSum / int256(nStocks);
-            _score(r, ids, players, endTick, marketSum, nStocks);
-        } else if (players == 0) {
+        (int24[] memory endTick, bool exact) = _endTicks(r);
+        bool haveStart = hasMarks && marksExact && markedBoundary == r;
+        if (players == 0) {
             emit RoundSkipped(r);
+        } else if (!haveStart || !exact) {
+            _voidRound(r, ids, players);
         } else {
-            for (uint256 p; p < players; p++) {
-                entryResult[ids[p]][r] = Result.Void;
-                emit EntryScored(r, ids[p], 0, Result.Void);
-            }
-            emit RoundSettled(r, 0, players, 0, 0, true);
+            int256 marketSum;
+            for (uint256 i; i < endTick.length; i++) marketSum += int256(endTick[i]) - int256(markTick[i]);
+            marketMove[r] = marketSum / int256(endTick.length);
+            _score(r, ids, players, endTick, marketSum, endTick.length);
         }
 
-        for (uint256 i; i < nStocks; i++) markTick[i] = endTick[i];
+        // This round's end prices are the next round's start prices.
+        for (uint256 i; i < endTick.length; i++) markTick[i] = endTick[i];
         markedBoundary = r + 1;
         hasMarks = true;
+        marksExact = exact;
 
         // Entries whose last round this was go home.
         for (uint256 p; p < players; p++) {
             if (_entries[ids[p]].lastRound == r) _release(ids[p]);
         }
+    }
+
+    /// @dev The live entries that play round `r`, and whether any entry starts with round `r + 1`.
+    function _playersOf(uint256 r) internal view returns (uint256[] memory ids, uint256 players, bool nextNeedsStart) {
+        uint256 liveCount = _live.length;
+        ids = new uint256[](liveCount);
+        for (uint256 i; i < liveCount; i++) {
+            uint256 id = _live[i];
+            uint256 first = _entries[id].firstRound;
+            if (first <= r) ids[players++] = id;
+            else if (first == r + 1) nextNeedsStart = true;
+        }
+    }
+
+    /// @dev Every stock's 30-minute TWAP tick at the exact end of round `r`. When a pool's history
+    /// no longer reaches back that far, today's TWAP is used and `exact` is false.
+    function _endTicks(uint256 r) internal view returns (int24[] memory endTick, bool exact) {
+        uint256 nStocks = _stocks.length;
+        endTick = new int24[](nStocks);
+        exact = true;
+        uint32 ago = uint32(block.timestamp - roundEnd(r));
+        for (uint256 i; i < nStocks; i++) {
+            Stock memory s = _stocks[i];
+            (bool ok, int24 t) = PoolPrice.tryTwapTick(s.pool, TWAP_WINDOW, ago);
+            if (!ok) {
+                exact = false;
+                t = PoolPrice.twapTick(s.pool, TWAP_WINDOW, 0);
+            }
+            endTick[i] = PoolPrice.stockTick(t, s.usdcIsToken0);
+        }
+    }
+
+    /// @dev A round whose start or end price can't be read exactly: nothing moves for anyone.
+    function _voidRound(uint256 r, uint256[] memory ids, uint256 players) internal {
+        for (uint256 p; p < players; p++) {
+            entryResult[ids[p]][r] = Result.Void;
+            emit EntryScored(r, ids[p], 0, Result.Void);
+        }
+        emit RoundSettled(r, 0, players, 0, 0, true);
     }
 
     /// @dev Losers pay 10% of each holding into that stock's pot first; then each winner takes up

@@ -1,0 +1,306 @@
+{
+  "network": "base-mainnet (simulated with eth_simulateV1)",
+  "pinnedBlock": 67545227,
+  "pinnedTime": "2026-12-08T03:10:21.000Z",
+  "ladder": {
+    "name": "Quick",
+    "roundLengthSeconds": 3600,
+    "stocks": 25
+  },
+  "players": [
+    {
+      "name": "Ada",
+      "wallet": "0x7e57000000000000000000000000000000000a11",
+      "picks": [
+        "NVDA",
+        "TSLA"
+      ],
+      "usdcPerPick": "20",
+      "rounds": 2
+    },
+    {
+      "name": "Ben",
+      "wallet": "0x7e57000000000000000000000000000000000b0b",
+      "picks": [
+        "MSTR"
+      ],
+      "usdcPerPick": "20",
+      "rounds": 2
+    },
+    {
+      "name": "Cy",
+      "wallet": "0x7e57000000000000000000000000000000000ca7",
+      "picks": [
+        "HOOD",
+        "PLTR",
+        "AMD"
+      ],
+      "usdcPerPick": "20",
+      "rounds": 2
+    }
+  ],
+  "pumps": [
+    {
+      "round": 1,
+      "stock": "HOOD",
+      "usdc": "25000",
+      "note": "SimWhale, dry-run only: prices don't move by themselves in a simulation"
+    },
+    {
+      "round": 2,
+      "stock": "MSTR",
+      "usdc": "25000",
+      "note": "SimWhale, dry-run only: prices don't move by themselves in a simulation"
+    }
+  ],
+  "buys": [
+    {
+      "player": "Ada",
+      "stock": "NVDA",
+      "usdcIn": "20",
+      "shares": "0.14970464",
+      "pricePerShare": "133.60"
+    },
+    {
+      "player": "Ada",
+      "stock": "TSLA",
+      "usdcIn": "20",
+      "shares": "0.05425986",
+      "pricePerShare": "368.60"
+    },
+    {
+      "player": "Ben",
+      "stock": "MSTR",
+      "usdcIn": "20",
+      "shares": "0.31587283",
+      "pricePerShare": "63.32"
+    },
+    {
+      "player": "Cy",
+      "stock": "HOOD",
+      "usdcIn": "20",
+      "shares": "0.29166931",
+      "pricePerShare": "68.57"
+    },
+    {
+      "player": "Cy",
+      "stock": "PLTR",
+      "usdcIn": "20",
+      "shares": "0.1119816",
+      "pricePerShare": "178.60"
+    },
+    {
+      "player": "Cy",
+      "stock": "AMD",
+      "usdcIn": "20",
+      "shares": "0.04556297",
+      "pricePerShare": "438.95"
+    }
+  ],
+  "rounds": [
+    {
+      "round": 1,
+      "entries": [
+        {
+          "player": "Ada",
+          "moveTicks": 0,
+          "result": "lost"
+        },
+        {
+          "player": "Ben",
+          "moveTicks": 0,
+          "result": "lost"
+        },
+        {
+          "player": "Cy",
+          "moveTicks": 27,
+          "result": "won"
+        }
+      ],
+      "marketMoveTicks": 3,
+      "players": 3,
+      "winners": 1,
+      "losers": 2,
+      "void": false
+    },
+    {
+      "round": 2,
+      "entries": [
+        {
+          "player": "Ada",
+          "moveTicks": 0,
+          "result": "lost"
+        },
+        {
+          "player": "Ben",
+          "moveTicks": 162,
+          "result": "won"
+        },
+        {
+          "player": "Cy",
+          "moveTicks": 0,
+          "result": "lost"
+        }
+      ],
+      "marketMoveTicks": 6,
+      "players": 3,
+      "winners": 1,
+      "losers": 2,
+      "void": false
+    }
+  ],
+  "intoPot": [
+    {
+      "round": 1,
+      "player": "Ada",
+      "stock": "NVDA",
+      "shares": "0.01497046"
+    },
+    {
+      "round": 1,
+      "player": "Ada",
+      "stock": "TSLA",
+      "shares": "0.00542598"
+    },
+    {
+      "round": 1,
+      "player": "Ben",
+      "stock": "MSTR",
+      "shares": "0.03158728"
+    },
+    {
+      "round": 2,
+      "player": "Ada",
+      "stock": "NVDA",
+      "shares": "0.01347341"
+    },
+    {
+      "round": 2,
+      "player": "Ada",
+      "stock": "TSLA",
+      "shares": "0.00488338"
+    },
+    {
+      "round": 2,
+      "player": "Cy",
+      "stock": "HOOD",
+      "shares": "0.02916693"
+    },
+    {
+      "round": 2,
+      "player": "Cy",
+      "stock": "PLTR",
+      "shares": "0.01119816"
+    },
+    {
+      "round": 2,
+      "player": "Cy",
+      "stock": "AMD",
+      "shares": "0.00455629"
+    }
+  ],
+  "fromPot": [
+    {
+      "round": 2,
+      "player": "Ben",
+      "stock": "MSTR",
+      "shares": "0.02842855"
+    }
+  ],
+  "released": [
+    {
+      "player": "Ada",
+      "stock": "NVDA",
+      "to": "0x7e57000000000000000000000000000000000A11",
+      "shares": "0.12126077",
+      "delivered": true
+    },
+    {
+      "player": "Ada",
+      "stock": "TSLA",
+      "to": "0x7e57000000000000000000000000000000000A11",
+      "shares": "0.0439505",
+      "delivered": true
+    },
+    {
+      "player": "Ben",
+      "stock": "MSTR",
+      "to": "0x7e57000000000000000000000000000000000B0b",
+      "shares": "0.3127141",
+      "delivered": true
+    },
+    {
+      "player": "Cy",
+      "stock": "HOOD",
+      "to": "0x7E57000000000000000000000000000000000cA7",
+      "shares": "0.26250238",
+      "delivered": true
+    },
+    {
+      "player": "Cy",
+      "stock": "PLTR",
+      "to": "0x7E57000000000000000000000000000000000cA7",
+      "shares": "0.10078344",
+      "delivered": true
+    },
+    {
+      "player": "Cy",
+      "stock": "AMD",
+      "to": "0x7E57000000000000000000000000000000000cA7",
+      "shares": "0.04100668",
+      "delivered": true
+    }
+  ],
+  "potsAfter": {
+    "NVDA": "0.02844387",
+    "MSTR": "0.00315873",
+    "TSLA": "0.01030936",
+    "PLTR": "0.01119816",
+    "AMD": "0.00455629",
+    "HOOD": "0.02916693"
+  },
+  "walletsAfter": [
+    {
+      "player": "Ada",
+      "stock": "NVDA",
+      "shares": "0.12126077"
+    },
+    {
+      "player": "Ada",
+      "stock": "TSLA",
+      "shares": "0.0439505"
+    },
+    {
+      "player": "Ben",
+      "stock": "MSTR",
+      "shares": "0.3127141"
+    },
+    {
+      "player": "Cy",
+      "stock": "HOOD",
+      "shares": "0.26250238"
+    },
+    {
+      "player": "Cy",
+      "stock": "PLTR",
+      "shares": "0.10078344"
+    },
+    {
+      "player": "Cy",
+      "stock": "AMD",
+      "shares": "0.04100668"
+    }
+  ],
+  "gas": {
+    "deploy SoloLadder (Quick, 1-hour rounds)": 4811484,
+    "deploy SimWhale (dry-run only)": 430028,
+    "Ada enters with NVDA + TSLA": 1018752,
+    "Ben enters with MSTR": 632980,
+    "Cy enters with HOOD + PLTR + AMD": 1338539,
+    "settle round 0 (marks the start of round 1)": 1246815,
+    "round 1: outside buyer spends $25000 on HOOD": 809932,
+    "settle round 1": 1087939,
+    "round 2: outside buyer spends $25000 on MSTR": 992032,
+    "settle round 2": 1329612
+  }
+}

@@ -228,6 +228,20 @@ contract SoloLadderTest is Test {
         assertEq(ladder.pot(1), 0);
     }
 
+    function test_a_start_price_read_too_late_voids_the_next_round() public {
+        uint256 id = _enter(alice, _picks(1), 1); // plays round 1
+        for (uint256 i; i < N_STOCKS; i++) pools[i].setHistoryLimit(1 days);
+        vm.warp(ladder.roundEnd(0) + 2 days); // round 0 settled far too late: round 1's start is unknown
+        _move(1, -400);
+        ladder.settle(1);
+        assertFalse(ladder.marksExact());
+        vm.warp(ladder.roundEnd(1) + 1 minutes);
+        ladder.settle(50);
+        // Many rounds have passed by now; alice's round 1 is void, nothing moved.
+        assertEq(uint256(ladder.entryResult(id, 1)), uint256(SoloLadder.Result.Void));
+        assertEq(stockTokens[1].balanceOf(alice), PER_PICK);
+    }
+
     function test_rounds_nobody_plays_are_skipped_and_new_players_start_clean() public {
         vm.warp(ladder.roundEnd(20) + 1 minutes);
         ladder.settle(50);
