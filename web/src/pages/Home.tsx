@@ -143,10 +143,11 @@ function Hero({ rows, stockCount, leagueCount }: { rows: BoardRow[]; stockCount?
         </h1>
         <motion.p className="lede" {...fade(0.55)}>
           Pick a team of real stocks with your friends. Face one of them each week. The loser hands 10% of their shares to the
-          winner.
+          winner. Or play solo against the whole market.
         </motion.p>
         <motion.div className="hero-cta" {...fade(0.65)}>
           <Link className="btn btn-primary btn-lg" to="/new">Start a league <Arrow /></Link>
+          <Link className="btn btn-ghost btn-lg" to="/solo">Play solo</Link>
           <a className="btn btn-ghost btn-lg" href="#how">See how it works</a>
         </motion.div>
       </div>

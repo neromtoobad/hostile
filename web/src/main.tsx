@@ -10,11 +10,13 @@ import { Logo } from "./components/Logo";
 import { Home } from "./pages/Home";
 import { CreateLeague } from "./pages/Create";
 import { LeaguePage } from "./pages/League";
+import { SoloPage } from "./pages/Solo";
 import "./styles.css";
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { refetchOnWindowFocus: false } } });
 
 const NAV = [
+  { label: "Play solo", to: "/solo" },
   { label: "Start a league", to: "/new" },
   { label: "Leagues", href: "/#leagues" },
   { label: "Source", href: "https://github.com/neromtoobad/hostile", external: true },
@@ -66,6 +68,7 @@ function Shell() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/new" element={<div className="wrap page-pad page-in"><CreateLeague /></div>} />
+          <Route path="/solo" element={<div className="wrap page-pad page-in"><SoloPage /></div>} />
           <Route path="/l/:address" element={<div className="wrap page-pad page-in"><LeaguePage /></div>} />
         </Routes>
       </main>

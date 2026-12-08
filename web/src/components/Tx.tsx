@@ -71,9 +71,9 @@ export function TxButton({
 export function plainError(e: unknown): string {
   const any = e as { shortMessage?: string; message?: string };
   const msg = any.shortMessage || any.message || String(e);
-  const reason = msg.match(/reverted with the following reason:\s*(.*)/)?.[1] || msg.match(/League: [^"\n]+|Factory: [^"\n]+|Coins: [^"\n]+/)?.[0];
+  const reason = msg.match(/reverted with the following reason:\s*(.*)/)?.[1] || msg.match(/League: [^"\n]+|Factory: [^"\n]+|Coins: [^"\n]+|Solo: [^"\n]+/)?.[0];
   if (/User rejected|denied/i.test(msg)) return "You cancelled it in your wallet.";
   if (/insufficient funds/i.test(msg)) return "Not enough ETH on Base to pay the network fee.";
-  if (reason) return reason.replace(/^(League|Factory|Coins): /, "").replace(/^./, (c) => c.toUpperCase());
+  if (reason) return reason.replace(/^(League|Factory|Coins|Solo): /, "").replace(/^./, (c) => c.toUpperCase());
   return msg.split("\n")[0].slice(0, 160);
 }

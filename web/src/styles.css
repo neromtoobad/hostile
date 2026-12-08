@@ -707,3 +707,34 @@ a.stack-card:hover { translate: 0 -4px; }
 .share-actions { display: flex; gap: 10px; flex-wrap: wrap; }
 .share-actions .btn { flex: 1 1 160px; justify-content: center; text-decoration: none; }
 @keyframes share-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* ───────────── Play solo ───────────── */
+.solo-head { gap: 14px; }
+.lede-sm { font-size: 17px; line-height: 1.5; color: var(--slate); max-width: 620px; }
+.solo-rules { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 6px 0 4px; padding: 0; list-style: none; counter-reset: rule; }
+.solo-rules li { position: relative; padding: 18px 20px 18px 58px; border-radius: 20px; background: var(--card); box-shadow: var(--shadow); font-size: 14.5px; line-height: 1.5; color: var(--ink-2); counter-increment: rule; }
+.solo-rules li::before { content: counter(rule); position: absolute; left: 18px; top: 16px; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--cobalt); color: #fff; font-weight: 600; font-size: 13.5px; }
+.solo-rules b { display: block; margin-bottom: 4px; color: var(--ink); }
+.solo-tabs { margin-top: 6px; }
+.solo-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-bottom: 28px; padding: 14px 18px; border-radius: 22px; background: var(--soft); }
+.solo-settle { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; flex-basis: 100%; }
+.solo-card { text-align: left; font: inherit; color: inherit; border: 0; cursor: pointer; }
+.solo-card.picked { box-shadow: inset 0 0 0 2px var(--cobalt), var(--shadow); }
+.solo-card.picked .card-stage { background: radial-gradient(120% 90% at 50% 100%, #d9e0ff, var(--card) 70%); }
+.solo-pick { justify-self: start; height: 30px; padding: 0 12px; display: inline-flex; align-items: center; border-radius: 999px; background: var(--soft); font-weight: 600; font-size: 13px; }
+.solo-card.picked .solo-pick { background: var(--cobalt); color: #fff; }
+.solo-form { margin-top: 10px; max-width: 680px; }
+.solo-sum { padding: 14px 16px; border-radius: 16px; background: var(--soft); font-size: 14.5px; }
+.solo-run { display: grid; grid-template-columns: 1.5fr 1fr; gap: 16px; align-items: start; }
+.solo-team { display: grid; grid-template-columns: repeat(auto-fill, minmax(164px, 1fr)); gap: 12px; }
+.solo-now { display: grid; gap: 8px; padding: 22px 24px; border-radius: 24px; background: var(--card); box-shadow: var(--shadow); }
+.solo-now p { margin: 0; line-height: 1.5; }
+.solo-worth { font: 500 40px/1 var(--display); letter-spacing: -0.04em; }
+.solo-results { display: flex; flex-wrap: wrap; gap: 10px; }
+.solo-result { display: grid; gap: 4px; min-width: 150px; padding: 14px 16px; border-radius: 18px; background: var(--card); box-shadow: var(--shadow); }
+.solo-result.r-won span:nth-child(2) { color: var(--win); font-weight: 600; }
+.solo-result.r-lost span:nth-child(2) { color: var(--loss); font-weight: 600; }
+.solo-pots { display: flex; flex-wrap: wrap; gap: 8px; }
+@media (max-width: 860px) {
+  .solo-rules, .solo-run { grid-template-columns: 1fr; }
+}
