@@ -18,7 +18,27 @@
       "stonksLauncher": "0xD58a240995405941cdbA41cd35d7920F2B212B4a",
       "stonksFeeLocker": "0x43555104f569D17026037E5637691b95c79fD03A",
       "source": "https://repo.sourcify.dev/8453/0xf84A05F17545f52914c82eB89b8aDb52e02770D6"
+    },
+    "SoloLadderQuick": {
+      "address": "0x37C61a04e041975855424333319E0dA35793bA8E",
+      "tx": "0x07fc68698490f83993a3fed2403f0be8fab5524ce05e2f8fb224f584af5d7f9e",
+      "block": 67545795,
+      "deployedAt": "2026-12-08",
+      "roundLength": "1 hour",
+      "start": 1796697000,
+      "stocks": 25,
+      "source": "https://repo.sourcify.dev/8453/0x37C61a04e041975855424333319E0dA35793bA8E"
+    },
+    "SoloLadderDaily": {
+      "address": "0x4ae87fF2dD8Fc4e4718b7C12F0F488625D15EF02",
+      "tx": "0x172910eac80a2677a6937e0981c914bc231c3cb3f5bf981ded337935e39e68e9",
+      "block": 67545801,
+      "deployedAt": "2026-12-08",
+      "roundLength": "1 day",
+      "start": 1796653800,
+      "stocks": 25,
+      "source": "https://repo.sourcify.dev/8453/0x4ae87fF2dD8Fc4e4718b7C12F0F488625D15EF02"
     }
   },
-  "verification": "Sourcify exact_match (creation + runtime) for both contracts"
+  "verification": "Sourcify exact_match (creation + runtime) for every contract"
 }
