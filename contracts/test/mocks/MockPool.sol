@@ -27,6 +27,8 @@ contract MockPool {
     }
 
     Checkpoint[] public checkpoints;
+    uint32 public historyLimit; // 0 = keeps all history; otherwise observe() reverts past this age
+
 
     constructor(address usdc_, address stock_, bool usdcFirst, int24 stockTick_, uint256 rate) {
         usdc = usdc_;
@@ -42,6 +44,10 @@ contract MockPool {
         _setTick(usdcIsToken0 ? -stockTick_ : stockTick_);
     }
 
+    function setHistoryLimit(uint32 seconds_) external {
+        historyLimit = seconds_;
+    }
+
     function setBuyImpact(int24 ticks) external {
         buyImpact = ticks;
     }
@@ -54,6 +60,7 @@ contract MockPool {
         cums = new int56[](secondsAgos.length);
         spl = new uint160[](secondsAgos.length);
         for (uint256 i; i < secondsAgos.length; i++) {
+            require(historyLimit == 0 || secondsAgos[i] <= historyLimit, "OLD");
             uint32 target = uint32(block.timestamp) - secondsAgos[i];
             require(target >= checkpoints[0].time, "OLD");
             uint256 j = checkpoints.length - 1;
