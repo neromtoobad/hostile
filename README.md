@@ -1,6 +1,6 @@
 # Hostile — a fantasy stock league where every pick is a real share, and the loser hands 10% to the winner
 
-**Live:** [hostile.nerom.site](https://hostile.nerom.site) (blocked for US visitors) · **Video:** not recorded yet · **Built at:** Base Stocks Maxxing Season, Nov 5 – Dec 12 2026 (Track 1: Meme & Community Economies, Stonks Exchange partner prize)
+**Live:** [hostile.nerom.site](https://hostile.nerom.site) (blocked for US visitors) · **Video:** [2-minute demo on X](https://x.com/NeromStudio/status/2130543720583876886) · **Built at:** Base Stocks Maxxing Season, Nov 5 – Dec 12 2026 (Track 1: Meme & Community Economies, Stonks Exchange partner prize)
 
 **Contracts (Base mainnet, source verified):** [LeagueFactory `0xde8b…e997`](https://basescan.org/address/0xde8bEbCeeAC160DeC0C09C2286a1d29a564ee997) · [LeagueCoins `0xf84A…70D6`](https://basescan.org/address/0xf84A05F17545f52914c82eB89b8aDb52e02770D6) · solo ladders [Quick `0x37C6…bA8E`](https://basescan.org/address/0x37C61a04e041975855424333319E0dA35793bA8E) and [Daily `0x4ae8…EF02`](https://basescan.org/address/0x4ae87fF2dD8Fc4e4718b7C12F0F488625D15EF02) ([Sourcify](https://repo.sourcify.dev/8453/0xde8bEbCeeAC160DeC0C09C2286a1d29a564ee997), [deploy record](evidence/deployments.base.json))
 
@@ -76,7 +76,7 @@ The [official rules](https://www.base.org/stocksmaxxing/rules) say judges score 
 | Track 1: "Build new ways to organize memes and communities around tokenized equities." | A friend group becomes a league that owns real stock tokens together. Each league can launch its own coin on Stonks Exchange, priced in a stock, and fans who trade it grow the league's prize in real shares (`contracts/src/LeagueCoins.sol`). |
 | "Ship a demonstrable stock-linked product or feature during the season" | Factory and LeagueCoins live on Base mainnet (Nov 18), app live at hostile.nerom.site, first commit Nov 17. Every action is a stock-token buy or transfer. |
 | Stonks Exchange (launchpad partner) | League coins launch through Stonks' real launcher with `LeagueCoins` as fee owner; tested on real mainnet state in the dry run. |
-| "A public post on X that includes a video demo" | Not done yet: the video and post come after the first real league. |
+| "A public post on X that includes a video demo" | [Posted Dec 9](https://x.com/NeromStudio/status/2130543720583876886) from @NeromStudio, tagging @buildonbase: the live app, the real solo run and keeper settles on mainnet, and the league season tested on real Base state (labelled on screen). |
 | Build-in-public award | A chain of progress posts from [@NeromStudio](https://x.com/NeromStudio) since Nov 25, tagging @buildonbase, each quoting the one before ([first post](https://x.com/NeromStudio/status/2125658276696145921)). |
 | Eligibility: apps that let US users trade are ineligible | Edge middleware blocks US visitors (`web/middleware.js:5`). |
 
@@ -175,8 +175,6 @@ For anyone who wants to play alone (`contracts/src/SoloLadder.sol`, page at `/so
 ## Not built yet
 
 - The first real league on mainnet (the contracts are live; one league is in its lobby, none has been played yet).
-- The demo video and the X post.
-- The keeper's first real transaction. It is hosted and watching, but its wallet is not funded and no league exists, so until then a player presses "Settle the week" or "Autopick for them".
 - A registered Builder Code. The app is ready to send it (`VITE_BUILDER_CODE`); none is set.
 - Trades between managers, Weekend Cup, an AI rival manager, yield on held stocks (Aave V4).
 
