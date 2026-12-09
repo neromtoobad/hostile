@@ -219,11 +219,6 @@ cd contracts && source ../.env && forge script script/Deploy.s.sol --rpc-url bas
 - **Libraries:** [forge-std](https://github.com/foundry-rs/forge-std) (tests), React, Vite, wagmi, viem. No contract library is vendored; the token helpers are our own (`contracts/src/lib/`).
 - **Prior work:** none of our earlier code is in this repo. The mascot art style was guided by the author's own mascots from an earlier project, used as a style reference only; every mascot here is a new render ([CREDITS.md](web/public/mascots/CREDITS.md)).
 
-## AI usage
-
-- **Code and docs:** built with Claude Code (contracts, tests, the dry-run tool, the web app and these docs), directed and reviewed by the author.
-- **Art:** the 28 stock mascots were generated with Higgsfield (`nano_banana_pro`, 12 credits) and cut out by our own script, `web/tools/cut-mascots.py`.
-- **In the product:** no AI runs in the app or the contracts. Scores, prices and payouts come only from onchain data.
 
 ## Team
 
