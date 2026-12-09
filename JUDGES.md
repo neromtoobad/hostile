@@ -11,6 +11,7 @@ Hostile is a fantasy stock league on Base. Every draft pick is a real Coinbase s
 | Open [LeagueFactory on BaseScan](https://basescan.org/address/0xde8bEbCeeAC160DeC0C09C2286a1d29a564ee997#internaltx) | Every league ever created (each one is its own contract) |
 | Open [evidence/dry-run-58992480.json](evidence/dry-run-58992480.json) | A full season played against real Base mainnet state: 8 real stock buys, a league coin launched on the real Stonks Exchange launcher, 4 weekly 10% slices, a champion |
 | Open [hostile.nerom.site/solo](https://hostile.nerom.site/solo) | The solo ladders read live from Base: round clock, players, pots |
+| Open [hostile.nerom.site/solo?entry=0](https://hostile.nerom.site/solo?entry=0) or [evidence/solo-mainnet-run-0.json](evidence/solo-mainnet-run-0.json) | The first real solo run on mainnet: $5 of AAPL, three 1-hour rounds each settled by the keeper bot, all three won against the market, shares sent home. Every step has its Basescan link |
 | Open [evidence/dry-run-solo-67545227.json](evidence/dry-run-solo-67545227.json) | Two solo rounds on real Base mainnet state: 6 real buys, an outside buyer pumping one stock each round, shares paid into and out of the pots, all sent home |
 | `cd contracts && forge test` | 40 passing tests (15 of them for solo play) |
 

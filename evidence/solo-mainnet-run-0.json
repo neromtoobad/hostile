@@ -1,0 +1,16 @@
+{
+  "what": "First real solo run on Base mainnet: entry #0 on the SoloLadder Quick (1-hour rounds). Read from the contract's events on Base mainnet on Dec 9 2026.",
+  "ladder": "0x37C61a04e041975855424333319E0dA35793bA8E",
+  "player": "0xE7aa82bD4659B5Af2B16D0Af5dCab42fe8089b40",
+  "page": "https://hostile.nerom.site/solo?entry=0",
+  "moveUnits": "Uniswap-style ticks of the 30-minute TWAP; 1 tick is about 0.01%",
+  "entry": { "tx": "0xb27d3c2b6756fd7afdd6e537cf6a38860fc64b57d643df79af32f39026f403d5", "block": 67733578, "stockId": 9, "stock": "AAPL", "usdcIn": "5000000", "sharesOut": "1433011" },
+  "rounds": [
+    { "round": 12, "tx": "0x7edf440e3c18889c169d9d7d012c8edd7da55b7d48e62dccdcbe1d6e789ced14", "block": 67767492, "playerMove": 79, "marketMove": -87, "result": "Won", "void": false },
+    { "round": 13, "tx": "0x2e636be6263250488832a129dcca54066b057155d80d36f1c1a864ae33bdec8e", "block": 67785327, "playerMove": -41, "marketMove": -86, "result": "Won", "void": false },
+    { "round": 14, "tx": "0x9805415c44b07cd533edfbbf76f8652b1f8c496a9f8eca2b51d40630931ac0f5", "block": 67803164, "playerMove": 41, "marketMove": 25, "result": "Won", "void": false }
+  ],
+  "pots": "No IntoPot or FromPot events: nobody trailed the market, so the AAPL pot was empty and the wins took nothing.",
+  "released": { "tx": "0x9805415c44b07cd533edfbbf76f8652b1f8c496a9f8eca2b51d40630931ac0f5", "stockId": 9, "amount": "1433011", "to": "0xE7aa82bD4659B5Af2B16D0Af5dCab42fe8089b40", "delivered": true },
+  "settledBy": "the keeper bot's wallet 0x0c686564cbfef521ed290Ce2237C3D3aeE291655"
+}
